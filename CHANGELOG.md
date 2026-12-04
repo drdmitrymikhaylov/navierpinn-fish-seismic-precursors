@@ -1,5 +1,27 @@
 # Changelog
 
+## 2026-12-04
+
+- The ICC table was eleven point estimates from 39 fish. Fish-level
+  bootstrap (2 000), permutation of fish labels (2 000), ICC on ranks and
+  leave-one-fish-out for every metric: displacement median 0.28 [0.15, 0.44]
+  (48 % of resamples above 0.28), five of eleven intervals reach past 0.28,
+  every upper end below 0.5; turn persistence (0.02, p = 0.17) is the one
+  ICC not distinguishable from zero. On ranks the heavy-tailed metrics'
+  ICCs rise (turn dispersion 0.13 → 0.23; the gain follows the tail ratio,
+  Spearman +0.49) and the eight structured metrics sit within 0.21–0.31.
+  Per-fish calibration tried on exp2's splits (each fish centred on its
+  first-half median, 29 fish, 250 records): 1.81 % vs 2.04 % false alarms,
+  power identical — nothing measurable at one recording. **Finding 4
+  corrected:** of the 1.53 % delivered by the 99th-percentile rule, 1.33 %
+  is what the sample quantile of 296 records delivers on iid data (the
+  same-fish other-half check gives 1.69 % against 1.65 % expected); the new
+  fish add 0.2 points, about 1.2× not 1.5×. New section "The animal or the
+  moment, with intervals"; findings 3 and 4, the ICC paragraph, the frozen-
+  detector paragraph and the pooling sentence qualified in place.
+  `src/icc_intervals_check.py`, `results/icc_intervals_check.json`,
+  `tests/test_icc_intervals.py` (8 tests).
+
 ## 2026-10-19
 
 - LICENSE now holds the standard MIT text and LICENSE-CONTENT the standard CC BY 4.0 text, so GitHub recognises the licence (it showed "Other" before). The terms are unchanged; the note on what each licence covers moved to `NOTICE.md`.

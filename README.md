@@ -62,8 +62,8 @@ Eleven metrics, grouped by what they report:
 |---|---------|----------|
 | 1 | Behaviour is far heavier-tailed than any threshold rule assumes. Excess kurtosis 48 for turn angle and **415** for the inter-bout interval. | Heavy tails |
 | 2 | A three-sigma rule on a single behavioural metric fires 3 to 11 times more often than it promises. On the multivariate scan it is **12 times** more often: 36% of windows instead of 3%. | Heavy tails; A frozen detector |
-| 3 | Individual identity is not the problem it is usually assumed to be. No metric has an intraclass correlation above 0.28, so a population baseline is usable and per-animal calibration is not essential. | The animal or the moment |
-| 4 | Calibrating the threshold on the data instead of on a Gaussian fixes most of it — 1% promised, 1.5% delivered. The residual 1.5× is the price of meeting a fish the detector has never seen. | A frozen detector |
+| 3 | Individual identity is not the problem it is usually assumed to be. No metric has an intraclass correlation above 0.28 (point estimates; five of the eleven fish-bootstrap intervals reach past it, the widest to 0.44, and every upper end stays below 0.5), so a population baseline is usable; per-animal calibration on a fish's first five recordings buys nothing measurable at one recording. | The animal or the moment; with intervals |
+| 4 | Calibrating the threshold on the data instead of on a Gaussian fixes most of it — 1% promised, 1.5% delivered. Of the residual 1.5×, three fifths is the price of estimating a 1-in-100 tail from 300 records — any data pays it — and the rest, about 1.2×, is the price of meeting a fish the detector has never seen. | A frozen detector; with intervals |
 | 5 | Fixing one metric in advance roughly doubles the power of the same detector: 0.83 against 0.51 for a one-SD change over seven minutes, and at a *lower* delivered false-alarm rate (4.0% against 6.7%), so the comparison is not at equal false alarms and understates the gap. | How long a look |
 | 6 | Seven minutes of observation are needed to detect a one-standard-deviation behavioural change with 80% probability. A single 26-second recording detects a **three**-SD change less than half the time. The seven-minute figure is bought at a delivered false-alarm rate of **4%**, not the 1% it was calibrated to: pooling shrinks the noise but not the gap between the calibration fish and new ones. | How long a look; Where the pooled power table gets it wrong |
 | 7 | Space use is a drift–diffusion process, and the recordings never reach its steady state. A fish released near the centre needs **155 s** to forget where it started, six times the length of a recording. The "distance from centre" metric in these data measures where the fish was put, not where it lives, and a 50% stronger wall drift is worth only 0.66 SD after 26 s. | Space use as physics |
@@ -130,11 +130,17 @@ The good news is on the left. **No metric exceeds ICC 0.28**, so 72% or more
 of the variance in every one of them is within-animal. A baseline built on a
 population transfers to a new individual. Per-fish calibration would buy
 something, but it is not the difference between working and not working.
+(Both sentences are point-estimate readings: the fish-level intervals, a
+permutation test, the ICC on ranks and a per-fish calibration actually
+tried are in "The animal or the moment, with intervals" below — the largest
+upper end is 0.44, and per-fish centring on five recordings bought nothing
+measurable.)
 
 The bad news is on the right, and it is uncorrelated with the good news. The
 metrics with the least individual structure are among the worst-behaved in the
 tail. Turn dispersion has an ICC of 0.13 and fires eleven times more often
-than a three-sigma rule promises. Two of the eleven — turn persistence and
+than a three-sigma rule promises (part of that 0.13 is the tail itself: on
+ranks it is 0.23 — see the intervals section). Two of the eleven — turn persistence and
 distance from the centre — are close to Gaussian and behave themselves. They
 are also the two with the lowest ICC. On both counts they are the metrics a
 threshold should be built on.
@@ -172,10 +178,16 @@ third of its windows in alarm and is switched off in a week.
 
 **Calibrating on the data fixes most of it.** Setting the threshold at the
 99th percentile of the training statistic delivers 1.5% instead of the
-promised 1%. The residual 50% overshoot is not a mistake. It is the cost of
-generalising to a fish the detector has never seen, and it is the number to
-budget for. Anyone reporting a calibrated false-alarm rate measured on the
-same animals it was fitted to is understating it by that factor.
+promised 1%. The residual 50% overshoot is not a mistake, and it is the
+number to budget for. An earlier version of this paragraph called all of it
+"the cost of generalising to a fish the detector has never seen"; most of
+it is not — a 99th percentile estimated from 300 records is exceeded 1.33 %
+of the time by the next record from the *same* fish, for any data, and the
+new fish add the remaining 0.2 percentage points (the split is measured in
+"The animal or the moment, with intervals" below). Anyone reporting a
+calibrated false-alarm rate measured on the same records it was fitted to is
+understating it by the whole factor; measured on new records of the same
+animals, by the smaller part of it.
 
 ### How long a look
 
@@ -254,7 +266,9 @@ records with ICC 0.22 (bout rate), the between-fish share of the variance
 is k·ICC / (1 + (k−1)·ICC): 0.22 at one record, 0.53 at four, **0.82 at
 sixteen**. Identity is "not the problem" for a single recording because it
 is a fifth of the variance there. Pool sixteen and it is four fifths, and
-the calibration gap that cost 1.5× at one record costs 4× at sixteen. The
+the calibration gap, which at one record is the smaller part of the 1.5×
+(about 1.2×; the rest is the quantile estimator — see the intervals
+section), costs 4× at sixteen. The
 two findings are the same fact seen from either end. (The pooled records
 here are drawn from all 16 held-out fish, so the sweep is if anything
 kinder than a real tank, where the k records come from the same few
@@ -356,6 +370,145 @@ once is a different question, and the scan would meet it on better terms.
 
 These numbers come from `src/scan_threshold_check.py`, which needs the
 recordings, and are pinned by `tests/test_scan_threshold.py`, which does not.
+
+### The animal or the moment, with intervals
+
+The ICC table above is eleven point estimates from 39 fish, and two findings
+lean on it: finding 3 on "no metric above 0.28", finding 4 on the 1.5× being
+the price of a new fish. Both now have numbers behind them
+(`src/icc_intervals_check.py`, the same 504 recordings; the exp1 ICCs and
+exp2's 1.53 % reproduce exactly on the way). Four things: a fish-level
+bootstrap of every ICC (2 000 resamples of the 39 fish, each drawn fish
+keeping all its recordings), a permutation of fish labels over recordings
+(2 000), the ICC on the ranks of each metric, and the range over leaving one
+fish out; the 3σ exceedance ratio of the earlier table is repeated for all
+eleven metrics (the table above listed eight).
+
+| metric | ICC | 95 % CI (fish bootstrap) | permutation p | ICC on ranks | leave-one-fish-out | 3σ exceedance ratio |
+|---|---|---|---|---|---|---|
+| displacement median | 0.28 | [0.15, 0.44] | < 0.001 | 0.31 | 0.24–0.32 | 2.9× |
+| distance per second | 0.25 | [0.13, 0.40] | < 0.001 | 0.31 | 0.21–0.28 | 5.1× |
+| large-turn fraction | 0.24 | [0.14, 0.32] | < 0.001 | 0.24 | 0.22–0.26 | 6.6× |
+| inter-bout interval median | 0.22 | [0.07, 0.43] | < 0.001 | 0.21 | 0.14–0.27 | 7.3× |
+| bout rate | 0.22 | [0.11, 0.35] | < 0.001 | 0.25 | 0.18–0.24 | 3.7× |
+| median absolute turn | 0.18 | [0.07, 0.24] | < 0.001 | 0.23 | 0.14–0.20 | 7.3× |
+| inter-bout interval CV | 0.14 | [0.06, 0.23] | 0.001 | 0.22 | 0.12–0.16 | 8.1× |
+| turn dispersion | 0.13 | [0.06, 0.20] | < 0.001 | 0.23 | 0.12–0.15 | 11.0× |
+| centre distance (thigmotaxis) | 0.08 | [0.01, 0.15] | < 0.001 | 0.09 | 0.06–0.09 | 0.7× |
+| area explored | 0.05 | [0.00, 0.12] | 0.017 | 0.07 | 0.04–0.06 | 4.4× |
+| turn persistence | 0.02 | [0.00, 0.05] | 0.166 | 0.03 | 0.01–0.03 | 0.7× |
+
+**"No metric exceeds 0.28" is a point-estimate statement.** Displacement
+median is 0.28 [0.15, 0.44] and 48 % of the fish-level bootstrap resamples
+put it above 0.28; five of the eleven intervals reach past 0.28 (the four
+activity metrics and the large-turn fraction), bout rate's to 0.35 and the
+inter-bout interval median's to 0.43. What survives is the direction: every
+upper end is below 0.5, so on these fish the within-animal share is the
+larger one for every metric — but "72 % or more" could be 56 % for
+displacement. Ten of the eleven ICCs are distinguishable from zero
+(permutation p < 0.002 for nine, 0.017 for area explored); turn persistence
+(0.02, p = 0.17) is not, and the permutation null's 99th percentile is
+0.05–0.08 for every metric, so an ICC below 0.05 here means nothing. One
+fish moves the inter-bout-interval ICC from 0.22 to 0.14 or 0.27.
+
+**The low ICCs of the heavy-tailed metrics are partly the tail.** The ICC is
+a ratio of variances, and the tail observations sit *inside* fish, so a
+heavy tail inflates the within-fish variance and pulls that metric's ICC
+down. On ranks, turn dispersion goes from 0.13 to 0.23, inter-bout interval
+CV from 0.14 to 0.22, median absolute turn from 0.18 to 0.23, and across
+the eleven metrics the gain on ranks follows the tail ratio (Spearman
++0.49). The "uncorrelated" of the paragraph above holds either way (ICC
+against tail ratio: Spearman +0.16 raw, +0.13 on ranks), but its sentence
+"the metrics with the least individual structure are among the
+worst-behaved in the tail" is partly the tail reading its own ICC: on ranks
+the eight metrics with any individual structure all sit between 0.21 and
+0.31, and turn dispersion is in the middle of the table, not near its foot.
+The largest rank ICC is 0.31, so on a tail-free scale the population-
+baseline conclusion reads "69 % or more within-animal".
+
+**The pooling arithmetic with the interval.** Between-fish share of a mean
+of k bout-rate records, k·ICC / (1 + (k−1)·ICC), at the point estimate and
+at the ends of its interval:
+
+| pooled recordings | minutes | share at ICC 0.22 | at ICC [0.11, 0.35] |
+|---|---|---|---|
+| 1 | 0.4 | 0.22 | [0.11, 0.35] |
+| 2 | 0.9 | 0.36 | [0.19, 0.52] |
+| 4 | 1.7 | 0.53 | [0.32, 0.69] |
+| 8 | 3.5 | 0.69 | [0.49, 0.81] |
+| 16 | 7.0 | 0.82 | [0.65, 0.90] |
+
+The reading of "Where the pooled power table gets it wrong" does not depend
+on where in the interval the truth sits: at sixteen records the between-fish
+share is 0.82 [0.65, 0.90], two thirds to nine tenths.
+
+**Per-fish calibration, tried.** The paragraph above says per-animal
+calibration "would buy something". On the single-metric detector (bout
+rate), on exp2's 200 splits, each fish — training and test alike — was
+centred on the median of the first half of its own recordings, the threshold
+recalibrated on the training fish's second halves and false alarms read on
+the test fish's second halves (29 of the 39 fish have the four recordings
+this needs; 250 second-half records), against the population rule on the
+same records, and against an oracle that centres each fish on all of its
+recordings:
+
+| centring | threshold (median z) | delivered false alarms | power, 1 SD | power, 3 SD |
+|---|---|---|---|---|
+| population median (the page's rule) | 3.14 | 2.04 % | 0.064 | 0.550 |
+| each fish on the median of its first half | 2.94 | 1.81 % | 0.064 | 0.548 |
+| each fish on the median of all its recordings | 3.01 | 2.01 % | 0.039 | 0.517 |
+
+It buys nothing measurable at one recording: 2.04 % and 1.81 % (the
+population rule higher on 39 splits to 29, difference +0.23 ± 1.67
+percentage points), the power identical; and the oracle, which cannot be
+deployed, is no better on false alarms and less powerful at 1 SD (0.039
+against 0.064 — part of the population rule's power at a small shift comes
+from fish whose own level already sits near the threshold). The reason is
+in the calibration itself: the median of a fish's first five or so
+recordings sits 0.22 SD from the median of all its recordings (median over
+fish and splits; 0.87 SD at the 90th percentile), which is about the size
+of the between-fish offset it is meant to remove.
+
+**Where the 1.5× comes from.** Finding 4 and "A frozen detector" call the
+1.53 % the cost of generalising to a fish the detector has never seen. Most
+of it is the quantile estimator. A 99th percentile estimated from n records
+is exceeded by a fresh record from the *same* distribution more than 1 % of
+the time, and for the linearly interpolated sample quantile that excess is a
+distribution-free number: 1.33 % at n = 296 (the training set's size) and
+1.65 % at n = 148. The same rule calibrated on a random half of the training
+*records* and read on the other half — the same fish on both sides — and
+calibrated on that half and read on the test fish:
+
+| calibrated on | read on | delivered | iid expectation at that n |
+|---|---|---|---|
+| all training records (~296) | the test fish | 1.53 % | 1.33 % |
+| half of the training records (~148) | the other half, same fish | 1.69 % | 1.65 % |
+| half of the training records (~148) | the test fish | 1.83 % | 1.65 % |
+
+Same fish on both sides, the rule delivers 1.69 % against 1.65 % expected
+for any data at all; the test fish add 0.14 percentage points on top. So of
+the 0.53 percentage points above 1 % at n = 296, 0.33 of the 0.53 — three
+fifths — is what a 1-in-100 tail estimated from 300 records costs with no
+fish involved, and the fish gap is the remaining fifth of a point, about
+1.2× rather than 1.5×. That number falls with more *records* as well as
+with more fish. (The pooled sweep's 4× at sixteen records is a different
+matter: its calibration set is 400 pooled draws, and the overshoot there is
+far above what the estimator alone costs at that size — that one is the
+fish.)
+
+*What this does not show.* The bootstrap interval is a percentile interval
+over 39 fish with 1 to 35 recordings each, unbalanced, and the fish with
+one recording contribute nothing to the within-fish variance. The rank ICC
+is a different estimand, not a repair of the first. Per-fish calibration was
+tried on one metric at one recording with the median of about five
+records; a longer acquaintance might buy what five cannot, and the pooled
+detector, where the fish gap is 4×, was not tried. The iid expectation is
+for exchangeable records, which recordings of the same fish are not
+exactly; the same-fish row is within 0.04 points of it, which is the
+evidence that it is close enough here.
+
+These numbers come from `src/icc_intervals_check.py`, which needs the
+recordings, and are pinned by `tests/test_icc_intervals.py`, which does not.
 
 ---
 
@@ -482,9 +635,11 @@ The analysis code is public, in `src/`:
 | `exp3_fp_pinn.py` | neural Kramers–Moyal drift/diffusion, stationary and finite-difference Fokker–Planck, the log-ratio PINN (PyTorch) |
 | `pooling_check.py` | false-alarm rate of the pooled detector vs k, the √k / ICC arithmetic, 2σ/3σ/4σ tails — from the results files alone, no recordings needed |
 | `scan_threshold_check.py` | who sets the scan's threshold: per-metric tails, arg-max of each alarm, leave-one-metric-out and per-metric-calibrated scans on exp2's splits, minimum detectable effect at 80 % (needs the recordings) |
+| `icc_intervals_check.py` | the ICC table with intervals: fish-level bootstrap, permutation of fish labels, ICC on ranks, leave-one-fish-out; per-fish calibration tried on exp2's splits; the quantile estimator's share of the 1.5× (needs the recordings) |
 | `tests/test_all.py` | the ten checks below |
 | `tests/test_readme_numbers.py` | pins the tables on this page to `results/*.json` (runs without the recordings) |
 | `tests/test_scan_threshold.py` | pins the "Who sets the scan's threshold" section to `results/scan_threshold_check.json` (runs without the recordings) |
+| `tests/test_icc_intervals.py` | pins "The animal or the moment, with intervals" to `results/icc_intervals_check.json` (runs without the recordings) |
 
 The recordings are not redistributed; `data/SOURCE.md` says where they come
 from and gives the three-line conversion from the authors' `.mat` file.
